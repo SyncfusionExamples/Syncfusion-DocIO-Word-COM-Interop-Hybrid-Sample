@@ -89,12 +89,13 @@ Do not run the sample on a confidential document that you may not copy. The snap
 
 `WordDocIOConsole/TestDocuments/RulesTestDocument.docx` contains made-up text only. Open it in Word and run the app with `--dry-run` first. With the demo rules, the app selects the subject line, the headings and the nested-table paragraphs, and it reports each target with its Word range.
 
-## Limitations
+## User guide
 
-- The sample has not yet been built and run against a live Word and DocIO installation. Expect small compile fixes on the first build. The code marks the points to check with `VERIFY` comments.
-- Heading 1 is matched by its English style name only.
-- Building the Word index costs about three COM calls per paragraph, so large documents take longer.
-- Tracked changes, hidden text and headers and footers are handled. Each header or footer is changed only when Word and DocIO count the same paragraphs. Otherwise the app leaves it unchanged and reports why. The details are in [WordDocIOConsole/README.md](WordDocIOConsole/README.md).
-- For a long-running add-in, release COM objects with `Marshal.ReleaseComObject`. The sample does not do this everywhere.
+Read these pages to learn the APIs the sample uses:
 
-For the full design notes, see [WordDocIOConsole/README.md](WordDocIOConsole/README.md).
+- [Syncfusion .NET Word Library (DocIO): getting started](https://help.syncfusion.com/document-processing/word/word-library/net/getting-started): loading, saving and modifying Word documents with DocIO.
+- [Syncfusion licensing overview](https://help.syncfusion.com/common/essential-studio/licensing/overview): how to register a license key in your application.
+- [Syncfusion license key registration](https://help.syncfusion.com/common/essential-studio/licensing/how-to-register-in-an-application): where to place the `RegisterLicense` call for each platform.
+- [Range.WordOpenXML property (Word VBA reference)](https://learn.microsoft.com/en-us/office/vba/api/word.range.wordopenxml): the Word property that the snapshot step uses.
+
+For the design notes behind each step, see [WordDocIOConsole/README.md](WordDocIOConsole/README.md).

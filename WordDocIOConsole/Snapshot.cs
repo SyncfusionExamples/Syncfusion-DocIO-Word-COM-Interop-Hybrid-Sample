@@ -46,6 +46,7 @@ namespace WordDocIOConsole
     {
         public byte[] Docx;            // input for DocIO
         public Fingerprint Fp;         // detects edits made after the snapshot
+        public List<Word.Range> TextFrames;                 // Word text boxes/shapes that contain text, in document order (built on first use)
         public Dictionary<string, List<Span>> StoryIndex;   // header/footer stories: "S0/OddHeader" -> paragraph positions
         public List<Span> Index;       // main-story paragraph positions, in Word order (null if not requested)
         public DateTime TakenUtc;

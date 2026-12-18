@@ -98,10 +98,11 @@ namespace WordDocIOConsole
                 Console.WriteLine("(A difference of 1 at the tail, or row-end markers, are the usual causes: see VERIFY notes.)");
                 return 3;
             }
-            // Header/footer positions are read only for stories that already hold text (never creates a header).
+            // Positions of headers, footers, footnotes, endnotes and text boxes are read only for stories that already hold text
+            // (this never creates a header).
             var textStories = model.HeaderFooterParagraphs()
                 .Where(p => !string.IsNullOrWhiteSpace(p.Text)).Select(p => p.StoryKey).Distinct().ToList();
-            RangeMapper.BuildStoryIndexes(doc, textStories, snap.StoryIndex);      // only stories that already hold text
+            RangeMapper.BuildStoryIndexes(doc, snap, model, textStories);      // only stories that already hold text
 
             if (fullCheck || bodyCount <= 300)
             {
@@ -111,12 +112,12 @@ namespace WordDocIOConsole
                 if (bad.Count > 0) { Console.WriteLine("Mapping differs from Word; nothing was modified."); return 3; }
             }
 
-            // Headers/footers: each one is mapped on its own. A story is used only if Word has it and both sides
+            // Headers, footers, footnotes, endnotes and text boxes: each one is mapped on its own. A story is used only if Word has it and both sides
             // count the same paragraphs; otherwise its paragraphs are left alone and the reason is shown.
             foreach (string key in textStories)
             {
-                if (RangeMapper.IsStoryMapped(snap, model, key)) Console.WriteLine("Header/footer {0}: mapped.", key);
-                else Console.WriteLine("Header/footer {0}: NOT mapped (not in Word, linked, or paragraph counts differ). Left unchanged.", key);
+                if (RangeMapper.IsStoryMapped(snap, model, key)) Console.WriteLine("Story {0}: mapped.", key);
+                else Console.WriteLine("Story {0}: NOT mapped (not in Word, linked, or the counts differ). Left unchanged.", key);
             }
 
             List<Planned> plan = Rules.Plan(model);

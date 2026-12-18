@@ -27,7 +27,10 @@ namespace WordDocIOConsole
         public bool Bold;
         public float SpaceAfter;
 
-        /// <summary>null for the main body; otherwise e.g. "S0/OddHeader" (section index + header/footer kind).</summary>
+        /// <summary>
+        /// null for the main body; otherwise the story the paragraph lives in, e.g. "S0/OddHeader" (section + header/footer kind),
+        /// "Footnote/2", "Endnote/0" or "TextBox/1" (the number is the position in document order).
+        /// </summary>
         public string StoryKey
         {
             get
@@ -72,6 +75,9 @@ namespace WordDocIOConsole
     public sealed class DocModel
     {
         public List<SectionModel> Sections = new List<SectionModel>();
+
+        // How many of each were found in the main text (used to confirm that Word has the same number).
+        public int FootnoteCount, EndnoteCount, TextBoxCount;
 
         public IEnumerable<ParaModel> BodyParagraphs()
         {
@@ -152,7 +158,7 @@ namespace WordDocIOConsole
             int cells = tables.Sum(t => t.Rows.Sum(r => r.Cells.Count));
             int maxDepth = tables.Count == 0 ? 0 : tables.Max(t => t.Depth);
             return string.Format("{0} section(s), {1} table(s) (max depth {2}), {3} row(s), {4} cell(s), " +
-                                 "{5} body paragraph(s), {6} header/footer paragraph(s)",
+                                 "{5} body paragraph(s), {6} header/footer/footnote/endnote/text-box paragraph(s)",
                 Sections.Count, tables.Count, maxDepth, rows, cells,
                 BodyParagraphs().Count(), HeaderFooterParagraphs().Count());
         }
@@ -176,7 +182,7 @@ namespace WordDocIOConsole
                 if (!Blocks(s.Body, 1, ref lines, maxLines)) return;
                 if (s.HeadersFooters.Count > 0)
                 {
-                    if (!Line(ref lines, maxLines, 1, "(headers/footers)")) return;
+                    if (!Line(ref lines, maxLines, 1, "(headers, footers, footnotes, endnotes, text boxes)")) return;
                     if (!Blocks(s.HeadersFooters, 2, ref lines, maxLines)) return;
                 }
             }

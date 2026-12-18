@@ -17,8 +17,9 @@ A console app that walks through the full workflow on a live Word document:
 
 ## Test documents
 
-`TestDocuments/RulesTestDocument.docx` and `TestDocuments/RulesTestDocument_Advanced.docx` contain made-up text only. Open one in Word and run the app (use `--dry-run` first).
+`TestDocuments/RulesTestDocument.docx`, `TestDocuments/RulesTestDocument_Advanced.docx` and `TestDocuments/RulesTestDocument_Stories.docx` contain made-up text only. Open one in Word and run the app (use `--dry-run` first).
 The Advanced document adds a header and footer, a subject line with hidden text, and a subject line with a tracked deletion and insertion. With the demo rules it should select 11 targets: 3 subject lines + 1 header line + 1 hidden-text line + 1 tracked-change line, 2 headings and 3 nested-table cells. The already-compliant lines, the footer and the merged "NESTED" cell at depth 1 must stay unchanged.
+The Stories document adds a footnote, an endnote and two text boxes (one of them already compliant). With the demo rules it should select the two subject lines in the notes and the non-compliant text box line, plus the usual body targets; the compliant text box line must stay unchanged.
 
 ## Requirements
 
@@ -62,6 +63,7 @@ Expect small compile fixes on first build. Things to check, each marked `VERIFY`
 
 - Tracked changes: the model text and the Word text are both taken without tracked-deleted text, so a paragraph with tracked insertions/deletions is matched and formatted like any other. Formatting revisions are ignored.
 - Hidden text is part of the text on both sides (Word is asked to include it when text is read), so those paragraphs are handled normally too.
+- Footnotes, endnotes, and text boxes or shapes that contain text are mapped and edited like headers and footers. DocIO and Word number them the same way, in document order (`Footnote/0`, `Endnote/0`, `TextBox/0`, ...), and a kind is used only if Word has exactly as many as DocIO found. Text boxes and shapes are ordered by where they are anchored. Limits: shapes inside a group shape are not mapped (DocIO does not expose a group's children publicly), only shapes anchored in the main text are used, and footnotes/text boxes inside headers or footers are not read.
 - Headers and footers (primary, first page, even page; every section) are mapped and edited. Each header/footer is matched on its own: it is used only if Word has it and both sides count the same paragraphs, otherwise it is left unchanged and the console says why. A header/footer linked to the previous section is edited once, in the section that owns it.
 - The staleness fingerprint is content end, paragraph count, revision count and a hash of the document text.
 - Undo: the automatic rollback and the Undo test run only if this app opened the Undo record itself. Do not run the Undo test on a real document unless you intend to.

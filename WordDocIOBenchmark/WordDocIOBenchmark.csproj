@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Benchmark: DocIO vs Open XML SDK vs Word COM Interop on the same synthetic documents.
+       Windows only (the Word COM part needs desktop Word). Use --skip-word to run DocIO and Open XML SDK without Word. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>WordDocIOBenchmark</RootNamespace>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pin the DocIO version you want to measure ("*" is only a placeholder). -->
+    <PackageReference Include="Syncfusion.DocIO.WinForms" Version="*" />
+    <PackageReference Include="Microsoft.Office.Interop.Word" Version="15.0.4797.1004" />
+    <!-- Extra dependency used only by this benchmark project (not by WordDocIOConsole). -->
+    <PackageReference Include="DocumentFormat.OpenXml" Version="2.20.0" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+</Project>

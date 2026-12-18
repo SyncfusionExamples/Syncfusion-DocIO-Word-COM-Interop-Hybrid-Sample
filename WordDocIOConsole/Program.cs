@@ -84,7 +84,7 @@ namespace WordDocIOConsole
             Console.WriteLine("Model: " + model.Stats());
             int walked = model.BodyParagraphs().Count() + model.HeaderFooterParagraphs().Count();
             Console.WriteLine("Completeness: tree has {0} paragraph(s); DocIO's own search found {1}. {2}",
-                walked, docIoCount, walked == docIoCount ? "Match." : "Differ - check headers/footers, text boxes, content controls (see VERIFY notes).");
+                walked, docIoCount, walked == docIoCount ? "Match." : "Differ - check headers/footers, text boxes, content controls.");
             Console.WriteLine();
             ModelPrinter.Print(model, 60);
 
@@ -95,7 +95,7 @@ namespace WordDocIOConsole
             {
                 Console.WriteLine("STOP: DocIO has {0} body paragraphs but Word enumerated {1} (Word reports {2} in Paragraphs.Count; the difference is the end-of-row markers that were removed).", bodyCount, snap.Index.Count, snap.Fp.ParaCount);
                 Console.WriteLine("The ordinal mapping is not trustworthy for this document. Nothing was modified.");
-                Console.WriteLine("(A difference of 1 at the tail, or row-end markers, are the usual causes: see VERIFY notes.)");
+                Console.WriteLine("(A difference of 1 at the tail, or row-end markers, are the usual causes).");
                 return 3;
             }
             // Positions of headers, footers, footnotes, endnotes and text boxes are read only for stories that already hold text

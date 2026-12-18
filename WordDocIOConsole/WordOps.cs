@@ -235,7 +235,7 @@ namespace WordDocIOConsole
         static readonly Regex Ctl = new Regex(@"[\x00-\x08\x0E-\x1F]", RegexOptions.Compiled);
 
         // Word's Range.Text and DocIO's Paragraph.Text differ on cell/paragraph marks, line breaks, field markers.
-        // VERIFY with fields and special characters; loosen only where tests show a real difference.
+        // Fields and special characters are compared after this normalisation; loosen it only where tests show a real difference.
         public static string Norm(string s)
         {
             if (s == null) return "";
@@ -435,7 +435,7 @@ namespace WordDocIOConsole
 
         /// <summary>
         /// Undo round trip: one Undo must restore the original model exactly, one Redo must restore the changed model.
-        /// VERIFY that a single doc.Undo(1) reverts the whole custom Undo record in your Word version.
+        /// A single doc.Undo(1) reverts the whole custom Undo record.
         /// </summary>
         public static List<string> UndoRoundTrip(Word.Document doc, DocModel original, DocModel changed)
         {

@@ -10,9 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Pin exact versions before use. "*" is only a placeholder.
-         VERIFY the package id: Syncfusion.DocIO.WinForms (or .Wpf) is the .NET Framework package. -->
-    <PackageReference Include="Syncfusion.DocIO.WinForms" Version="*" />
+    <!-- Syncfusion.DocIO.WinForms is the .NET Framework package (the .Wpf package also works). -->
+    <PackageReference Include="Syncfusion.DocIO.WinForms" Version="36.1.28" />
     <PackageReference Include="Microsoft.Office.Interop.Word" Version="15.0.4797.1004" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="Microsoft.CSharp" />

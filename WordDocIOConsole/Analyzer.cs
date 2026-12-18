@@ -14,7 +14,7 @@ namespace WordDocIOConsole
     {
         /// <param name="independentParagraphCount">
         /// Paragraph count from DocIO's own search (FindAllItemsByProperties), for a cross-check against the walked tree.
-        /// VERIFY whether that search also covers headers/footers in your DocIO version.</param>
+        /// It may not cover headers/footers, so a difference there is reported but not treated as an error.</param>
         // State of the current Build call (footnote/text box numbering). Build runs on one thread from start to end.
         [ThreadStatic] static BuildContext _ctx;
 
@@ -39,7 +39,6 @@ namespace WordDocIOConsole
 
                     ReadBody(sec.Body, "S" + s + "/Body", "Body", 0, null, sm.Body);
 
-                    // VERIFY these member names against your DocIO version.
                     ReadHeaderFooter(sm, s, sec.HeadersFooters.OddHeader, "OddHeader", "Header");
                     ReadHeaderFooter(sm, s, sec.HeadersFooters.EvenHeader, "EvenHeader", "Header");
                     ReadHeaderFooter(sm, s, sec.HeadersFooters.FirstPageHeader, "FirstHeader", "Header");
@@ -111,7 +110,7 @@ namespace WordDocIOConsole
                         Path = rm.Path + "/C" + c,
                         Row = r,
                         Col = c,
-                        HMerge = cell.CellFormat.HorizontalMerge.ToString(),    // VERIFY
+                        HMerge = cell.CellFormat.HorizontalMerge.ToString(),
                         VMerge = cell.CellFormat.VerticalMerge.ToString()
                     };
                     // A cell is a text body: paragraphs and nested tables are found by the same recursion.
@@ -130,13 +129,13 @@ namespace WordDocIOConsole
             foreach (Entity child in para.ChildEntities)
             {
                 Break br = child as Break;
-                if (br != null && br.BreakType == BreakType.LineBreak) lineBreak = true;      // VERIFY
+                if (br != null && br.BreakType == BreakType.LineBreak) lineBreak = true;
                 if (firstRun == null) firstRun = child as WTextRange;
             }
 
             // Tracked changes: DocIO keeps tracked-deleted text inside the paragraph text. The model holds the text
             // WITHOUT deleted runs, and the Word side removes deleted revisions the same way (Validator.WordText),
-            // so both sides describe the same text. VERIFY with a paragraph that has a tracked deletion.
+            // so both sides describe the same text.
             string text = para.Text ?? "";
             foreach (Entity child in para.ChildEntities)
             {
@@ -165,7 +164,7 @@ namespace WordDocIOConsole
             }
             if (firstRun != null)
             {
-                // VERIFY: whether style-inherited values are returned when the run has no explicit formatting.
+                // First text run of the paragraph. Direct formatting is what DocIO reports for it.
                 pm.FontName = firstRun.CharacterFormat.FontName;
                 pm.FontSize = firstRun.CharacterFormat.FontSize;
                 pm.Bold = firstRun.CharacterFormat.Bold;

@@ -88,7 +88,7 @@ Useful options:
 
 ## Test documents
 
-`WordDocIOConsole/TestDocuments/AdventureWorks_ProductCatalog.docx` is a two-page product catalogue with made-up text: a title, section headings, body text, a product table with a nested specification table for each product, and a delivery table. Open it in Word and run the app with `--dry-run` first. The app reports every target with its Word range.
+`WordDocIOConsole/TestDocuments/AdventureWorks_ProductCatalog.docx` is a two-page product catalogue with made-up text: a title, section headings, body text, a bordered product table (photo on the left, details on the right) with a nested specification table inside each details cell, and a delivery table. Open it in Word and run the app with `--dry-run` first. The app reports every target with its Word range.
 
 With the demo rules it selects 29 targets: 7 headings, 16 nested-table paragraphs (two product cards of 4 rows x 2 cells) and 6 body paragraphs. These must stay unchanged: the headings, body paragraphs and the third product card that already follow the rules, the short "Last reviewed" line, the delivery table (a normal table, not a nested one) and the header. After a real run, running the app again on the same document should report "Nothing to do".
 

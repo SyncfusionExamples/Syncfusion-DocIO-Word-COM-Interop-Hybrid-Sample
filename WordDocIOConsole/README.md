@@ -17,7 +17,7 @@ A console app that walks through the full workflow on a live Word document:
 
 ## Test documents
 
-**`TestDocuments/AdventureWorks_ProductCatalog.docx`** is the document for the demo rules. It has made-up text only: a title, headings, body text, a product table with a nested specification table on each card (with pictures), and a delivery table. Open it in Word and run the app with `--dry-run` first.
+**`TestDocuments/AdventureWorks_ProductCatalog.docx`** is the document for the demo rules. It has made-up text only: a title, headings, body text, a bordered product table (photo on the left, details on the right) with a nested specification table inside each details cell, and a delivery table. Open it in Word and run the app with `--dry-run` first.
 
 Expected result with the demo rules: 29 targets.
 

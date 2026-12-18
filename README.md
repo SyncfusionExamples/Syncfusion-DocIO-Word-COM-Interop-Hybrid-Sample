@@ -90,7 +90,7 @@ Every run goes through these checks, and the app stops or skips a target when on
 - Body text, nested tables, headers and footers (primary, first page and even page, in every section), footnotes, endnotes, and text boxes or shapes that contain text are mapped and can be edited.
 - Tracked changes: text of tracked deletions is left out on both sides, so a paragraph with tracked changes is matched like any other. Hidden text is included on both sides.
 - Footnotes, endnotes and text boxes are numbered in document order on both sides, and a kind is used only if Word has exactly as many as DocIO found. Text boxes and shapes are ordered by where they are anchored.
-- Not mapped: shapes inside a group shape (DocIO does not expose a group's children publicly), and footnotes or text boxes inside headers or footers.
+- Not mapped: shapes inside a group shape (DocIO does not expose a group's children publicly).
 - If a header or footer is linked to the previous section, it is edited once, in the section that owns it.
 - Heading styles are matched by name, case-insensitive and English only.
 - The Undo test and the automatic rollback run only if this app opened the Undo record itself. Do not run the Undo test on a real document unless you intend to.

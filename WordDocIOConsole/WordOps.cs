@@ -340,8 +340,9 @@ namespace WordDocIOConsole
             {
                 if (started) app.UndoRecord.EndCustomRecord();
                 app.ScreenUpdating = oldUpdating;
+                app.ScreenRefresh();     // Word does not always repaint after ScreenUpdating was off, so the edits looked missing
             }
-            return started;     // false: another add-in already had an open Undo record, so our edits are part of it
+            return started;    // false: another add-in already had an open Undo record, so our edits are part of it
         }
 
         static void Write(Word.Range r, FormatChange c)

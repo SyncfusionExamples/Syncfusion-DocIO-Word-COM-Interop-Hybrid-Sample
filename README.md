@@ -34,7 +34,7 @@ Keeping DocIO and COM apart matters. DocIO reads a copy and never holds a live W
 | `WordDocIOConsole/Rules.cs` | Demo rules that choose which paragraphs to format |
 | `WordDocIOConsole/SampleDoc.cs` | Builds a synthetic document for trying the sample |
 | `WordDocIOConsole/TestDocuments/` | Test documents with made-up text (body, headers, tracked changes, footnotes, text boxes) |
-| `WordDocIOBenchmark/` | Separate project that times DocIO, Open XML SDK and Word COM on the same made-up documents (uses the extra `DocumentFormat.OpenXml` package) |
+| `WordBenchmark/` | Separate project that times DocIO, Open XML SDK and Word COM on `data/Document-50.docx` (uses the extra `DocumentFormat.OpenXml` package) |
 
 The demo rules do three things:
 

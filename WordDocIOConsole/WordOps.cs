@@ -362,6 +362,8 @@ namespace WordDocIOConsole
     {
         static bool Near(float a, float b) { return Math.Abs(a - b) < 0.05f; }
 
+        static bool KeepForDiff(ParaModel p) { return p.StoryKey == null || !string.IsNullOrWhiteSpace(p.Text); }
+
         /// <summary>Immediate checks through COM: content identical, nothing shifted, requested formatting present.</summary>
         public static List<string> CheckWrite(Word.Document doc, IList<WorkItem> work, Baseline before)
         {
@@ -394,8 +396,11 @@ namespace WordDocIOConsole
         public static List<string> CompareModels(DocModel before, DocModel after, IList<Planned> plan, string label)
         {
             var problems = new List<string>();
-            var a = before.AllParagraphs().ToList();
-            var b = after.AllParagraphs().ToList();
+            // Word adds empty header/footer parts (even page, first page) to the export once they have been touched, so the
+            // number of EMPTY paragraphs outside the main text can differ between two snapshots without any real change.
+            // Empty paragraphs in those stories carry no content or formatting we care about, so they are left out of the diff.
+            var a = before.AllParagraphs().Where(KeepForDiff).ToList();
+            var b = after.AllParagraphs().Where(KeepForDiff).ToList();
             if (a.Count != b.Count)
             {
                 problems.Add(label + ": paragraph count " + a.Count + " -> " + b.Count);

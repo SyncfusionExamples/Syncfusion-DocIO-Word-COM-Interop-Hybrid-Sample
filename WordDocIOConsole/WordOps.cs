@@ -71,18 +71,82 @@ namespace WordDocIOConsole
         /// Paragraph positions for the given header/footer stories only. Call it with the stories the DocIO model
         /// found text in: those parts already exist in the document, so reading them changes nothing.
         /// </summary>
-        public static void BuildStoryIndexes(Word.Document doc, IEnumerable<string> storyKeys, Dictionary<string, List<Span>> index)
+        public static void BuildStoryIndexes(Word.Document doc, Snapshot snap, DocModel model, IEnumerable<string> storyKeys)
         {
             foreach (string key in storyKeys)
             {
-                Word.Range story = StoryRange(doc, key);
-                if (story != null) index[key] = BuildIndexFor(story);
+                if (!CountsMatch(doc, snap, model, key)) continue;      // different number of notes/text boxes: do not guess
+                Word.Range story = StoryRange(doc, snap, key);
+                if (story != null) snap.StoryIndex[key] = BuildIndexFor(story);
             }
         }
 
-        /// <summary>The Word range of a header/footer story, or null if it does not exist or is linked to the previous section.</summary>
-        public static Word.Range StoryRange(Word.Document doc, string storyKey)
+        // Footnotes, endnotes and text boxes are matched by their number in document order, so Word must have
+        // exactly as many as DocIO found. Otherwise the numbers would not line up and the story is left alone.
+        static bool CountsMatch(Word.Document doc, Snapshot snap, DocModel model, string key)
         {
+            if (key.StartsWith("Footnote/")) return doc.Footnotes.Count == model.FootnoteCount;
+            if (key.StartsWith("Endnote/")) return doc.Endnotes.Count == model.EndnoteCount;
+            if (key.StartsWith("TextBox/")) return GetTextFrames(doc, snap).Count == model.TextBoxCount;
+            return true;
+        }
+
+        static int StoryNumber(string storyKey)
+        {
+            return int.Parse(storyKey.Substring(storyKey.IndexOf('/') + 1));
+        }
+
+        /// <summary>
+        /// Word text boxes and shapes that contain text, in document order (sorted by where they are anchored).
+        /// Only shapes anchored in the main text are used. Shapes inside a group are not included (DocIO does not
+        /// expose them either), and a shape without a text frame (picture, line) is skipped.
+        /// </summary>
+        static List<Word.Range> GetTextFrames(Word.Document doc, Snapshot snap)
+        {
+            if (snap.TextFrames != null) return snap.TextFrames;
+
+            var found = new List<KeyValuePair<int, Word.Range>>();
+            foreach (Word.Shape shape in doc.Shapes)
+            {
+                try
+                {
+                    Word.Range anchor = shape.Anchor;
+                    if (anchor.StoryType != Word.WdStoryType.wdMainTextStory) continue;
+                    if (shape.TextFrame.HasText == 0) continue;
+                    found.Add(new KeyValuePair<int, Word.Range>(anchor.Start, shape.TextFrame.TextRange));
+                }
+                catch (System.Runtime.InteropServices.COMException)
+                {
+                    // group shapes, pictures and lines have no text frame
+                }
+            }
+            snap.TextFrames = found.OrderBy(f => f.Key).Select(f => f.Value).ToList();    // OrderBy keeps equal anchors in Word's order
+            return snap.TextFrames;
+        }
+
+        /// <summary>
+        /// The Word range of a story other than the main text, or null if it does not exist.
+        /// Keys: "S0/OddHeader" (header/footer; null if linked to the previous section), "Footnote/2", "Endnote/0", "TextBox/1".
+        /// </summary>
+        public static Word.Range StoryRange(Word.Document doc, Snapshot snap, string storyKey)
+        {
+            if (storyKey.StartsWith("Footnote/"))
+            {
+                int n = StoryNumber(storyKey);
+                return n >= 0 && n < doc.Footnotes.Count ? doc.Footnotes[n + 1].Range : null;      // Word is 1-based
+            }
+            if (storyKey.StartsWith("Endnote/"))
+            {
+                int n = StoryNumber(storyKey);
+                return n >= 0 && n < doc.Endnotes.Count ? doc.Endnotes[n + 1].Range : null;
+            }
+            if (storyKey.StartsWith("TextBox/"))
+            {
+                List<Word.Range> frames = GetTextFrames(doc, snap);
+                int n = StoryNumber(storyKey);
+                return n >= 0 && n < frames.Count ? frames[n] : null;
+            }
+
             string[] a = storyKey.Split('/');
             int section = int.Parse(a[0].Substring(1)) + 1;                  // Word sections are 1-based
             string name = a[1];
@@ -96,7 +160,7 @@ namespace WordDocIOConsole
             return hf.Range;
         }
 
-        /// <summary>True if Word has this header/footer story and it holds the same number of paragraphs as DocIO found.</summary>
+        /// <summary>True if Word has this story (header/footer, footnote, endnote, text box) and it holds the same number of paragraphs as DocIO found.</summary>
         public static bool IsStoryMapped(Snapshot snap, DocModel model, string storyKey)
         {
             List<Span> list;
@@ -126,7 +190,7 @@ namespace WordDocIOConsole
             if (!TryGetSpan(snap, p, out sp)) return null;
             if (p.StoryKey == null) return doc.Range(sp.Start, sp.End);
 
-            Word.Range story = StoryRange(doc, p.StoryKey);
+            Word.Range story = StoryRange(doc, snap, p.StoryKey);
             if (story == null) return null;
             Word.Range r = story.Duplicate;       // positions inside a header/footer are relative to that story
             r.SetRange(sp.Start, sp.End);

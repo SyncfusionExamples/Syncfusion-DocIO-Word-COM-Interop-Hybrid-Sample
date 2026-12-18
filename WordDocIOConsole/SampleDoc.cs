@@ -43,6 +43,17 @@ namespace WordDocIOConsole
 
             AddPara(doc, "2. Next steps", Word.WdBuiltinStyle.wdStyleHeading1, Word.WdParagraphAlignment.wdAlignParagraphLeft);
             doc.Paragraphs.Last.Range.InsertBefore("Thank you.");
+            // A footnote and an endnote (on the "This policy applies to all staff." paragraph) that the subject rule must
+            // change: shows that footnotes and endnotes are mapped and edited too.
+            Word.Range at = doc.Paragraphs[4].Range;
+            at.MoveEnd(Word.WdUnits.wdCharacter, -1);                 // before the paragraph mark
+            at.Collapse(Word.WdCollapseDirection.wdCollapseEnd);
+            object noMark = System.Type.Missing;                              // the PIA takes these two arguments by reference
+            object footnoteText = "Subject: Footnote sample line";
+            object endnoteText = "Subject: Endnote sample line";
+            doc.Footnotes.Add(at, ref noMark, ref footnoteText);
+            doc.Endnotes.Add(at, ref noMark, ref endnoteText);
+
             // A header line the subject rule must change: shows that headers/footers are mapped and edited too.
             Word.Range header = doc.Sections[1].Headers[Word.WdHeaderFooterIndex.wdHeaderFooterPrimary].Range;
             header.Text = "Subject: Header sample line";

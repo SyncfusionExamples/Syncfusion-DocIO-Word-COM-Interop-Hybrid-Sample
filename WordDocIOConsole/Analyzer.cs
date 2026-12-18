@@ -15,9 +15,19 @@ namespace WordDocIOConsole
         /// <param name="independentParagraphCount">
         /// Paragraph count from DocIO's own search (FindAllItemsByProperties), for a cross-check against the walked tree.
         /// VERIFY whether that search also covers headers/footers in your DocIO version.</param>
+        // State of the current Build call (footnote/text box numbering). Build runs on one thread from start to end.
+        [ThreadStatic] static BuildContext _ctx;
+
+        sealed class BuildContext
+        {
+            public SectionModel Section;     // section being read; footnotes/text boxes found in it are added here
+            public int Footnotes, Endnotes, TextBoxes;
+        }
+
         public static DocModel Build(byte[] docx, out int independentParagraphCount)
         {
             var model = new DocModel();
+            _ctx = new BuildContext();
             using (var stream = new MemoryStream(docx))
             using (var doc = new WordDocument(stream, FormatType.Docx))
             {
@@ -25,6 +35,7 @@ namespace WordDocIOConsole
                 {
                     WSection sec = doc.Sections[s];
                     var sm = new SectionModel { Index = s };
+                    _ctx.Section = sm;
 
                     ReadBody(sec.Body, "S" + s + "/Body", "Body", 0, null, sm.Body);
 
@@ -38,11 +49,16 @@ namespace WordDocIOConsole
 
                     model.Sections.Add(sm);
                 }
+                model.FootnoteCount = _ctx.Footnotes;
+                model.EndnoteCount = _ctx.Endnotes;
+                model.TextBoxCount = _ctx.TextBoxes;
+
                 // null name/value ARRAYS mean "match every paragraph" (FindAllItemsByProperty would wrap nulls into arrays).
                 // Returns null when nothing matches. It also covers text boxes/shapes, which the tree walk does not.
                 List<Entity> found = doc.FindAllItemsByProperties(EntityType.Paragraph, null, null);
                 independentParagraphCount = found == null ? 0 : found.Count;
             }
+            _ctx = null;
             model.AssignOrdinals();
             return model;
         }
@@ -154,7 +170,70 @@ namespace WordDocIOConsole
                 pm.FontSize = firstRun.CharacterFormat.FontSize;
                 pm.Bold = firstRun.CharacterFormat.Bold;
             }
+
+            // Footnotes, endnotes, text boxes and shapes anchored in this paragraph (main text only).
+            if (story == "Body") ReadEmbeddedStories(para);
             return pm;
+        }
+
+        // Footnotes, endnotes, text boxes and shapes with text are separate stories in Word. They are read here, in
+        // document order, and numbered per kind: Footnote/0, Footnote/1, ..., Endnote/0, ..., TextBox/0, ...
+        // The Word side numbers them the same way (RangeMapper.StoryRange). A paragraph inside one of them is
+        // not scanned again, so nothing is read twice.
+        // Shapes inside a group shape are not read: DocIO does not expose a group's children publicly.
+        static void ReadEmbeddedStories(WParagraph para)
+        {
+            BuildContext ctx = _ctx;
+            if (ctx == null) return;
+
+            foreach (Entity child in para.ChildEntities)
+            {
+                switch (child.EntityType)
+                {
+                    case EntityType.Footnote:
+                        var note = (WFootnote)child;
+                        bool isEndnote = note.FootnoteType == FootnoteType.Endnote;
+                        string kind = isEndnote ? "Endnote" : "Footnote";
+                        int number = isEndnote ? ctx.Endnotes++ : ctx.Footnotes++;
+                        ReadBody(note.TextBody, kind + "/" + number, kind, 0, null, ctx.Section.HeadersFooters);
+                        break;
+
+                    case EntityType.TextBox:
+                        AddTextFrame(((WTextBox)child).TextBoxBody, ctx);
+                        break;
+
+                    case EntityType.AutoShape:
+                        AddTextFrame(((Shape)child).TextBody, ctx);
+                        break;
+                }
+            }
+        }
+
+        // Only text boxes/shapes that contain text are numbered; Word's side applies the same rule (TextFrame.HasText).
+        static void AddTextFrame(WTextBody body, BuildContext ctx)
+        {
+            if (body == null || !ContainsText(body)) return;
+            int number = ctx.TextBoxes++;
+            ReadBody(body, "TextBox/" + number, "TextBox", 0, null, ctx.Section.HeadersFooters);
+        }
+
+        static bool ContainsText(WTextBody body)
+        {
+            foreach (Entity e in body.ChildEntities)
+            {
+                WParagraph p = e as WParagraph;
+                if (p != null)
+                {
+                    if (!string.IsNullOrWhiteSpace(p.Text)) return true;
+                    continue;
+                }
+                WTable table = e as WTable;
+                if (table == null) continue;
+                for (int r = 0; r < table.Rows.Count; r++)
+                    for (int c = 0; c < table.Rows[r].Cells.Count; c++)
+                        if (ContainsText(table.Rows[r].Cells[c])) return true;
+            }
+            return false;
         }
     }
 }

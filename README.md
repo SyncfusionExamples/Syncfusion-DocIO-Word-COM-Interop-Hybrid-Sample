@@ -33,7 +33,7 @@ Keeping DocIO and COM apart matters. DocIO reads a copy and never holds a live W
 | `WordDocIOConsole/WordOps.cs` | Maps model paragraphs to Word ranges, validates them and applies formatting |
 | `WordDocIOConsole/Rules.cs` | Demo rules that choose which paragraphs to format |
 | `WordDocIOConsole/SampleDoc.cs` | Builds a synthetic document for trying the sample |
-| `WordDocIOConsole/TestDocuments/` | A test document with made-up text |
+| `WordDocIOConsole/TestDocuments/` | Test documents with made-up text (body, headers, tracked changes, footnotes, text boxes) |
 
 The demo rules do three things:
 

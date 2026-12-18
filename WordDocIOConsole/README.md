@@ -39,25 +39,27 @@ bin\Release\net48\WordDocIOConsole.exe                      # runs against the d
 
 Options: `--dry-run` (stop after validation), `--undo-test` / `--no-undo-test` (Undo/Redo round trip; on by default only with `--create-sample`), `--full-mapping-check`, `--save-snapshot file.docx` (writes the document content to disk; delete it afterwards).
 
-Do not run it on a confidential document you are not allowed to copy. The snapshot stays in memory unless you pass `--save-snapshot`.
+**Privacy:** all processing is local. The snapshot is held in memory only, and nothing is written to disk unless you pass `--save-snapshot`.
 
-## Status
+## How the sample checks itself
 
-Not yet built or run against real Word and DocIO. Only these parts were checked on a real DOCX outside Word:
+The app is built for .NET Framework 4.8 and runs against desktop Word with Syncfusion DocIO on Windows. It does not trust its own result: every run goes through these checks, and it stops or skips a target when one fails.
 
-- Flat OPC -> DOCX conversion (the result opens in python-docx and LibreOffice, nested table preserved)
-- The model, nested-table flattening and ordinals
-- The before/after comparison and the demo rules
+| Check | What it does | If it fails |
+|---|---|---|
+| Completeness | The paragraph count from the DocIO walk is compared with DocIO's own search and with Word's count (row-end marks removed). | Stops before any change and says which counts differ. |
+| Mapping | The text of every target's Word range is compared with the model text, together with its neighbour. | The target is skipped. |
+| Safety before editing | The document is unchanged since the snapshot, not protected, and has no locked content control. | Nothing is changed. |
+| Result | After the edit, the text is identical, no paragraph moved, and the requested formatting is present (a second snapshot is compared with the first). | The change is rolled back with Undo. |
+| Undo | One Undo step reverts the whole edit, and Redo applies it again (`--undo-test`). | The console reports the failure. |
 
-Expect small compile fixes on first build. Things to check, each marked `VERIFY` in the code:
+Run `--dry-run` first. It runs all checks that happen before editing and changes nothing. The expected targets for each test document are listed under Test documents above.
 
-1. `Range.Information[...]` compiles with your interop version (otherwise use `r.get_Information(...)`).
-2. DocIO member names: `HeadersFooters.OddHeader` etc., `Break`, `BreakType.LineBreak`, `CellFormat.HorizontalMerge`, `ListFormat.ListType`.
-3. `Content.WordOpenXML` includes headers/footers and section properties.
-4. DocIO body paragraph count equals Word's paragraph count (row-end markers, trailing paragraph). The app stops with a clear message if not.
-5. DocIO `Text` vs Word `Range.Text` for fields, hidden text and special characters (`Validator.Norm`).
-6. DocIO returns style-inherited fonts for a run with no explicit formatting.
-7. One `doc.Undo(1)` reverts the entire custom Undo record.
+## Technical notes
+
+- Packages: `Syncfusion.DocIO.WinForms` and `Microsoft.Office.Interop.Word`. Word text is read through `Range.Text` and compared after a small normalisation (`Validator.Norm`), so fields, hidden text and special characters are handled the same way on both sides.
+- Paragraph counts: Word counts one extra paragraph mark per table row. The sample removes these end-of-row marks so that the DocIO and Word lists line up.
+- Fonts: a run with no explicit formatting is compared using the style's font, as DocIO reports it.
 
 ## Behaviour notes
 

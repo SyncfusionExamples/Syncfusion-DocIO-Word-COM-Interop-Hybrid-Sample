@@ -84,7 +84,7 @@ Useful options:
 | `--full-mapping-check` | Compares DocIO and Word text for every paragraph. It runs by default for documents of 300 paragraphs or fewer. |
 | `--save-snapshot <file.docx>` | Writes the snapshot to disk for inspection. The file holds the document's content, so delete it afterwards. |
 
-Do not run the sample on a confidential document that you may not copy. The snapshot stays in memory unless you use `--save-snapshot`.
+**Privacy:** all processing is local. The snapshot is held in memory only, and nothing is written to disk unless you pass `--save-snapshot`.
 
 ## Test documents
 

@@ -13,13 +13,23 @@ A console app that walks through the full workflow on a live Word document:
 | 7 | Apply formatting through COM inside one Undo record | `WordOps.cs` |
 | 8 | Verify: text identical, nothing shifted, second snapshot diff, Undo/Redo round trip | `WordOps.cs` |
 
-`Rules.cs` is a tiny demo rule layer (subject line -> Arial bold, Heading 1 -> Arial 14, paragraphs in a nested table starting with `NESTED` -> bold). `SampleDoc.cs` builds a synthetic document with a two-line subject, headings, a nested table and a merged cell.
+`Rules.cs` is a small demo rule layer for a product catalogue: Heading 1 -> Arial 14 and Heading 2 -> Arial 12; text in nested tables -> Arial 10 with a bold label column; body text (normal paragraphs outside tables, 60 characters or more) -> Arial 11 with 6 pt space after. `SampleDoc.cs` builds a small catalogue in Word with a heading, body text, a product table with a nested specification table, a footnote, an endnote and a header line.
 
 ## Test documents
 
-`TestDocuments/RulesTestDocument.docx`, `TestDocuments/RulesTestDocument_Advanced.docx` and `TestDocuments/RulesTestDocument_Stories.docx` contain made-up text only. Open one in Word and run the app (use `--dry-run` first).
-The Advanced document adds a header and footer, a subject line with hidden text, and a subject line with a tracked deletion and insertion. With the demo rules it should select 11 targets: 3 subject lines + 1 header line + 1 hidden-text line + 1 tracked-change line, 2 headings and 3 nested-table cells. The already-compliant lines, the footer and the merged "NESTED" cell at depth 1 must stay unchanged.
-The Stories document adds a footnote, an endnote and two text boxes (one of them already compliant). With the demo rules it should select the two subject lines in the notes and the non-compliant text box line, plus the usual body targets; the compliant text box line must stay unchanged.
+**`TestDocuments/AdventureWorks_ProductCatalog.docx`** is the document for the demo rules. It has made-up text only: a title, headings, body text, a product table with a nested specification table on each card (with pictures), and a delivery table. Open it in Word and run the app with `--dry-run` first.
+
+Expected result with the demo rules: 29 targets.
+
+| Rule | Targets | Must stay unchanged |
+|---|---|---|
+| Headings | 7: 3 Heading 1 ("Adventure Works Cycles", "Product Overview", "Ordering and Delivery") and 4 Heading 2 ("Locations and Teams", "Mountain-200", "Mountain-300", "Returns") | "Contact Us", "Delivery Options" and "Road-150" (already Arial) |
+| Nested tables | 16: every paragraph in the Mountain-200 and Mountain-300 specification tables | The Road-150 table (already Arial 10, bold labels), the delivery table (not nested) |
+| Body text | 6 paragraphs in Times New Roman or the default font | The two Arial 11 paragraphs, the short "Last reviewed" line, the header |
+
+After a real run, running the app again on the same document should report "Nothing to do".
+
+`TestDocuments/RulesTestDocument.docx` and `TestDocuments/RulesTestDocument_Stories.docx` are older mapping tests (merged cell, repeated paragraphs, multiline text, footnote, endnote, text boxes). Use them with `--dry-run --full-mapping-check` to check that every paragraph maps to the right Word range. The demo rules select different targets in them.
 
 ## Requirements
 

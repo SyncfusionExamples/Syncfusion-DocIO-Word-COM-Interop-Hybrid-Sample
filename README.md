@@ -31,16 +31,16 @@ Keeping DocIO and COM apart matters. DocIO reads a copy and never holds a live W
 | `WordDocIOConsole/Analyzer.cs` | Loads the snapshot with DocIO and extracts the structure |
 | `WordDocIOConsole/Model.cs` | DocIO-free model of the document and a printer for it |
 | `WordDocIOConsole/WordOps.cs` | Maps model paragraphs to Word ranges, validates them and applies formatting |
-| `WordDocIOConsole/Rules.cs` | Demo rules that choose which paragraphs to format |
-| `WordDocIOConsole/SampleDoc.cs` | Builds a synthetic document for trying the sample |
-| `WordDocIOConsole/TestDocuments/` | Test documents with made-up text (body, headers, tracked changes, footnotes, text boxes) |
+| `WordDocIOConsole/Rules.cs` | Demo rules (headings, nested tables, body text) that choose which paragraphs to format |
+| `WordDocIOConsole/SampleDoc.cs` | Builds a small product catalogue in Word for trying the sample |
+| `WordDocIOConsole/TestDocuments/` | Test documents with made-up text. Start with `AdventureWorks_ProductCatalog.docx` |
 | `WordBenchmark/` | Separate project that times DocIO, Open XML SDK and Word COM on `data/Document-50.docx` (uses the extra `DocumentFormat.OpenXml` package) |
 
-The demo rules do three things:
+The demo rules standardise a product catalogue. They change only font name, size, bold and spacing, never the text:
 
-- Format the two-line subject line as Arial, bold.
-- Format Heading 1 as Arial, 14 pt.
-- Make bold any paragraph in a nested table that starts with `NESTED`.
+1. **Headings:** Heading 1 becomes Arial 14 and Heading 2 becomes Arial 12.
+2. **Nested tables:** text in a table inside a table cell (for example the specification table on a product card) becomes Arial 10, and the label column (the first column) is bold.
+3. **Body text:** normal paragraphs outside tables, with at least 60 characters, become Arial 11 with 6 pt space after. Short lines such as dates or captions are left alone.
 
 To use your own rules, change `Rules.cs`. The workflow in the other files stays the same.
 
@@ -88,7 +88,9 @@ Useful options:
 
 ## Test documents
 
-`WordDocIOConsole/TestDocuments/RulesTestDocument.docx` contains made-up text only. Open it in Word and run the app with `--dry-run` first. With the demo rules, the app selects the subject line, the headings and the nested-table paragraphs, and it reports each target with its Word range.
+`WordDocIOConsole/TestDocuments/AdventureWorks_ProductCatalog.docx` is a two-page product catalogue with made-up text: a title, section headings, body text, a product table with a nested specification table for each product, and a delivery table. Open it in Word and run the app with `--dry-run` first. The app reports every target with its Word range.
+
+With the demo rules it selects 29 targets: 7 headings, 16 nested-table paragraphs (two product cards of 4 rows x 2 cells) and 6 body paragraphs. These must stay unchanged: the headings, body paragraphs and the third product card that already follow the rules, the short "Last reviewed" line, the delivery table (a normal table, not a nested one) and the header. After a real run, running the app again on the same document should report "Nothing to do".
 
 ## User guide
 

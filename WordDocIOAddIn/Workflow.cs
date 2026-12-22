@@ -67,7 +67,7 @@ namespace WordDocIOAddIn
                 if (check == Check.Ok) work.Add(new WorkItem { Plan = p, Range = RangeMapper.GetRange(doc, snap, p.Target) });
             }
             log("");
-            if (!apply) { log("Preview only. Nothing was modified."); return; }
+            if (!apply) { log("Validation only. Nothing was modified."); return; }
             if (work.Count == 0) { log("No valid targets. Nothing was modified."); return; }
 
             // Step 7: apply inside one Undo record.

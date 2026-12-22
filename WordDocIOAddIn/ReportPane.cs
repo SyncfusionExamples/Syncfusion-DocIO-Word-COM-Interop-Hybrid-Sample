@@ -54,7 +54,7 @@ namespace WordDocIOAddIn
                 }
             }
             var control = new ReportControl();
-            pane = _panes.Add(control, "DocIO Hybrid report", window);
+            pane = _panes.Add(control, "Syncfusion Validator report", window);
             pane.Width = 420;
             pane.Visible = true;
             _byWindow[key] = pane;

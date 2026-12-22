@@ -1,4 +1,4 @@
-// Ribbon.cs  --  the "DocIO Hybrid" ribbon tab: Preview (dry run), Apply and Create sample.
+// Ribbon.cs  --  the "Syncfusion Validator" ribbon tab: Validate (dry run) and Apply rules.
 
 using System;
 using System.Runtime.InteropServices;
@@ -21,15 +21,12 @@ namespace WordDocIOAddIn
             return @"<customUI xmlns='http://schemas.microsoft.com/office/2009/07/customui' onLoad='OnLoad'>
   <ribbon>
     <tabs>
-      <tab id='tabDocIO' label='DocIO Hybrid'>
+      <tab id='tabDocIO' label='Syncfusion Validator'>
         <group id='grpFormat' label='Standardize formatting'>
-          <button id='btnPreview' label='Preview' size='large' imageMso='FilePrintPreview' onAction='OnPreview' getEnabled='GetEnabled'
+          <button id='btnPreview' label='Validate' size='large' imageMso='FilePrintPreview' onAction='OnPreview' getEnabled='GetEnabled'
                   screentip='Lists what would change. Nothing is modified.' />
-          <button id='btnApply' label='Apply' size='large' imageMso='FormatPainter' onAction='OnApply' getEnabled='GetEnabled'
+          <button id='btnApply' label='Apply rules' size='large' imageMso='FormatPainter' onAction='OnApply' getEnabled='GetEnabled'
                   screentip='Applies the rules in one Undo step, then verifies the result.' />
-        </group>
-        <group id='grpDemo' label='Demo'>
-          <button id='btnSample' label='Create sample' size='large' imageMso='FileNew' onAction='OnSample' getEnabled='GetEnabled' />
         </group>
       </tab>
     </tabs>
@@ -45,12 +42,6 @@ namespace WordDocIOAddIn
 
         public void OnApply(Office.IRibbonControl control) { Run(true); }
 
-        public void OnSample(Office.IRibbonControl control)
-        {
-            try { SampleDoc.Create(Globals.ThisAddIn.Application); }
-            catch (Exception ex) { MessageBox.Show("Could not create the sample: " + ex.Message, "DocIO Hybrid"); }
-        }
-
         private async void Run(bool apply)
         {
             if (_busy) return;
@@ -63,17 +54,17 @@ namespace WordDocIOAddIn
                     SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
 
                 Word.Application app = Globals.ThisAddIn.Application;
-                if (app.Documents.Count == 0) { MessageBox.Show("Open a document first.", "DocIO Hybrid"); return; }
+                if (app.Documents.Count == 0) { MessageBox.Show("Open a document first.", "Syncfusion Validator"); return; }
 
                 Word.Document doc = app.ActiveDocument;
                 ReportControl report = Globals.ThisAddIn.Reports.ForActiveWindow(app);
-                report.Start((apply ? "Apply: " : "Preview: ") + doc.Name);
+                report.Start((apply ? "Apply rules: " : "Validate: ") + doc.Name);
                 await Workflow.RunAsync(app, doc, apply, report.Log);
             }
             catch (Exception ex)
             {
                 // An exception that leaves an async void method would take down the add-in.
-                MessageBox.Show("The run failed: " + ex.Message, "DocIO Hybrid", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("The run failed: " + ex.Message, "Syncfusion Validator", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {

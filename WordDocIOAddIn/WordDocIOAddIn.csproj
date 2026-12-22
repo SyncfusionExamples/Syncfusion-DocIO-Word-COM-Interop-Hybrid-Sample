@@ -110,9 +110,13 @@
     <Compile Include="..\WordDocIOConsole\WordOps.cs">
       <Link>Shared\WordOps.cs</Link>
     </Compile>
-    <Compile Include="..\WordDocIOConsole\SampleDoc.cs">
-      <Link>Shared\SampleDoc.cs</Link>
-    </Compile>
+  </ItemGroup>
+  <!-- Debug only: the document that F5 opens. A fresh copy on every build. -->
+  <ItemGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <None Include="..\WordDocIOConsole\TestDocuments\AdventureWorks_ProductCatalog.docx">
+      <Link>AdventureWorks_ProductCatalog.docx</Link>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />

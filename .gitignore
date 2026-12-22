@@ -6,3 +6,6 @@ obj/
 
 # Word lock files
 ~$*
+
+# Code-signing keys
+*.pfx

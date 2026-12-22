@@ -127,6 +127,7 @@ It needs the .NET 8 SDK and desktop Word (use `dotnet run -c Release -- 10 docio
 | `WordDocIOConsole/Rules.cs` | Demo rules (headings, nested tables, body text) that choose which paragraphs to format |
 | `WordDocIOConsole/SampleDoc.cs` | Builds a small product catalogue in Word for trying the sample |
 | `WordDocIOConsole/TestDocuments/` | Test documents with made-up text. Start with `AdventureWorks_ProductCatalog.docx` |
+| `WordDocIOAddIn/` | The same workflow as a Word (VSTO) add-in. See [WordDocIOAddIn/README.md](WordDocIOAddIn/README.md) |
 | `WordBenchmark/` | Separate benchmark project (DocIO, Open XML SDK, Word COM) |
 
 ## Learn more
